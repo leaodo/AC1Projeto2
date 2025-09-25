@@ -1,95 +1,104 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client'; 
 
-export default function Home() {
+import React, { useState, useEffect, useRef } from "react";
+
+export default function FastClickGame() {
+  const [status, setStatus] = useState("waiting"); 
+  const [winner, setWinner] = useState(null);
+  const [scores, setScores] = useState({ player1: 0, player2: 0 });
+  const timeoutRef = useRef(null);
+
+ 
+  const startRound = () => {
+    setWinner(null);
+    setStatus("ready"); 
+    
+    const randomDelay = 2000 + Math.random() * 3000;
+    timeoutRef.current = setTimeout(() => {
+      setStatus("go");
+    }, randomDelay);
+  };
+
+  
+  useEffect(() => {
+    startRound();
+    return () => clearTimeout(timeoutRef.current);
+  }, []);
+
+
+  const handleClick = (player) => {
+    if (status === "go" && !winner) {
+      setWinner(player);
+      setScores((prev) => ({
+        ...prev,
+        [player]: prev[player] + 1,
+      }));
+   
+      setTimeout(startRound, 1500);
+    }
+  };
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>src/app/page.js</code>.
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+    <div style={styles.container}>
+      <h1>Quem clica mais rápido!</h1>
 
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+      {}
+      {status === "waiting" && <h2>Aguardando</h2>}
+      {status === "ready" && <h2> Luzes acendendo</h2>}
+      {status === "go" && <h2 style={{ color: "green" }}>GO!</h2>}
+
+      {}
+      {winner && <h3> {winner === "player1" ? "Jogador 1" : "Jogador 2"} venceu a rodada!</h3>}
+
+      <div style={styles.buttons}>
+        <button
+          style={{ ...styles.button, backgroundColor: "#3498db" }}
+          onClick={() => handleClick("player1")}
+          disabled={status !== "go"}
         >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+          Jogador 1
+        </button>
+        <button
+          style={{ ...styles.button, backgroundColor: "#e74c3c" }}
+          onClick={() => handleClick("player2")}
+          disabled={status !== "go"}
         >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+          Jogador 2
+        </button>
+      </div>
+
+      {}
+      <div style={styles.scoreboard}>
+        <h3>Placar</h3>
+        <p>Jogador 1: {scores.player1}</p>
+        <p>Jogador 2: {scores.player2}</p>
+      </div>
     </div>
   );
 }
+
+const styles = {
+  container: {
+    textAlign: "center",
+    fontFamily: "Arial, sans-serif",
+    padding: "20px",
+  },
+  buttons: {
+    display: "flex",
+    justifyContent: "center",
+    gap: "20px",
+    marginTop: "20px",
+  },
+  button: {
+    fontSize: "20px",
+    padding: "20px 40px",
+    cursor: "pointer",
+    border: "none",
+    borderRadius: "12px",
+    color: "white",
+  },
+  scoreboard: {
+    marginTop: "30px",
+    fontSize: "18px",
+  },
+};
